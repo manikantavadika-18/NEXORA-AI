@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA AI – Your Intelligent AI Companion</title>
+  <meta name="description" content="NEXORA AI is an intelligent personal AI platform that combines conversational AI, voice interaction, web search, personal productivity, learning and automation." />
+  <meta name="keywords" content="NEXORA AI, Personal AI Assistant, Agentic AI Platform, Think, Learn, Automate" />
+  <meta property="og:title" content="NEXORA AI – Your Intelligent AI Companion" />
+  <meta property="og:description" content="NEXORA AI is an intelligent personal AI platform that combines conversational AI, voice interaction, web search, personal productivity, learning and automation." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="/static/assets/nexora-favicon.svg?v=11" />
+  <link rel="stylesheet" href="/static/styles.css?v=11" />
+</head>
+<body>
+  <!-- Ambient background glow layers -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-blob blob-cyan"></div>
+    <div class="ambient-blob blob-purple"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <div class="app-shell" id="appShell">
+    <!-- Mobile backdrop for sidebar drawer -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <img src="/static/assets/nexora-logo.svg?v=11" alt="NEXORA AI Logo" width="38" height="38" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-name" id="brandName">NEXORA AI</span>
+          <span class="brand-tag">Your Intelligent AI Companion</span>
+        </div>
+        <button class="collapse-btn" id="collapseBtn" type="button" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="nav-list" role="tablist" aria-label="Assistant modules">
+        <button class="nav-item active" data-view="home" role="tab" aria-selected="true" title="Home Dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z" />
+          </svg>
+          <span class="nav-label">Home Dashboard</span>
+        </button>
+
+        <div class="nav-group-label">Assistant</div>
+        <button class="nav-item" data-view="chat" role="tab" aria-selected="false" title="AI Chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span class="nav-label">AI Chat</span>
+          <span class="nav-dot-live" aria-hidden="true"></span>
+        </button>
+
+        <button class="nav-item" data-view="voice" role="tab" aria-selected="false" title="Voice Assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="12" rx="3" />
+            <path d="M5 10a7 7 0 0 0 14 0" />
+            <line x1="12" y1="17" x2="12" y2="22" />
+          </svg>
+          <span class="nav-label">Voice Assistant</span>
+        </button>
+
+        <button class="nav-item" data-view="memory" role="tab" aria-selected="false" title="Personal Memory (SQLite)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.3 6l-.7 3H9l-.7-3A7 7 0 0 1 12 2z" />
+            <path d="M9 21h6" />
+          </svg>
+          <span class="nav-label">Personal Memory</span>
+          <span class="nav-pill live-count" id="navMemoryCount">0</span>
+        </button>
+
+        <div class="nav-group-label">Daily Life</div>
+        <button class="nav-item" data-view="tasks" data-life-jump="tasks" role="tab" aria-selected="false" title="Tasks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span class="nav-label">Tasks</span>
+          <span class="nav-pill live-count" id="navTaskCount">0</span>
+        </button>
+
+        <button class="nav-item" data-view="calendar" data-life-jump="calendar" role="tab" aria-selected="false" title="Calendar & Schedule">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <span class="nav-label">Calendar</span>
+        </button>
+
+        <button class="nav-item" data-view="reminders" data-life-jump="reminders" role="tab" aria-selected="false" title="Reminders">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span class="nav-label">Reminders</span>
+          <span class="nav-pill live-count" id="navRemCount">0</span>
+        </button>
+
+        <button class="nav-item" data-view="notes" data-life-jump="notes" role="tab" aria-selected="false" title="Notes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          <span class="nav-label">Notes</span>
+        </button>
+
+        <button class="nav-item" data-view="expenses" data-life-jump="expenses" role="tab" aria-selected="false" title="Expense Tracker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="1" x2="12" y2="23" />
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+          <span class="nav-label">Expense Tracker</span>
+        </button>
+
+        <div class="nav-group-label">Growth &amp; Ops</div>
+        <button class="nav-item" data-view="study" role="tab" aria-selected="false" title="Study Assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+          <span class="nav-label">Study Assistant</span>
+          <span class="nav-pill live-count" id="navStudyStreak">0d</span>
+        </button>
+
+        <button class="nav-item" data-view="career" role="tab" aria-selected="false" title="Career Assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" />
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+          </svg>
+          <span class="nav-label">Career Assistant</span>
+          <span class="nav-pill live-count" id="navCareerPct">0%</span>
+        </button>
+
+        <button class="nav-item" data-view="automation" role="tab" aria-selected="false" title="Automation Center">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span class="nav-label">Automation Center</span>
+          <span class="nav-pill live-count" id="navAutoCount">0</span>
+        </button>
+
+        <div class="nav-divider"></div>
+
+        <button class="nav-item" data-view="settings" role="tab" aria-selected="false" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <!-- Live System Status Footer -->
+      <div class="sidebar-status">
+        <div class="status-title">System Status</div>
+        <div class="status-row" title="Gemini API status">
+          <span class="status-dot" id="aiDot"></span>
+          <span class="status-label">AI Brain</span>
+          <span class="status-val" id="aiStatusVal">Checking…</span>
+        </div>
+        <div class="status-row" title="Microphone status">
+          <span class="status-dot" id="micDot"></span>
+          <span class="status-label">Microphone</span>
+          <span class="status-val" id="micStatusVal">Checking…</span>
+        </div>
+        <div class="status-row" title="Speaker TTS status">
+          <span class="status-dot" id="ttsDot"></span>
+          <span class="status-label">Speaker TTS</span>
+          <span class="status-val" id="ttsStatusVal">Checking…</span>
+        </div>
+        <div class="status-row" title="Optional Web Search tool">
+          <span class="status-dot ok" id="webDot"></span>
+          <span class="status-label">Web Search</span>
+          <span class="status-val" id="webStatusVal">On</span>
+        </div>
+        <div class="status-model" id="modelBadge">Model: —</div>
+        <div class="brand-phrase">THINK • LEARN • AUTOMATE</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <main class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <div>
+            <h1 class="topbar-title" id="topbarTitle">Home Dashboard</h1>
+            <p class="topbar-subtitle" id="topbarSubtitle">Overview of your personal AI workspace</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="global-search-wrap" role="search">
+            <div class="global-search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input id="globalSearchInput" type="search" placeholder="Search tasks, notes, memories… (Ctrl+Shift+K)" aria-label="Search workspace" autocomplete="off" />
+            </div>
+            <div class="search-dropdown" id="globalSearchResults" hidden></div>
+          </div>
+          <div class="status-chip" id="topAiChip" title="Gemini AI connection status">
+            <span class="chip-dot"></span>
+            <span id="topAiText">AI Connecting</span>
+          </div>
+          <div class="status-chip" id="topMicChip" title="Microphone readiness">
+            <span class="chip-dot"></span>
+            <span id="topMicText">Mic Checking</span>
+          </div>
+          <button class="icon-btn" id="themeToggleBtn" type="button" title="Switch Light / Dark theme" aria-label="Toggle Light or Dark theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="ttsToggleBtn" title="Toggle spoken AI replies" aria-label="Toggle spoken replies" aria-pressed="true">
+            <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+          </button>
+          <button class="ghost-btn" id="resetBtn" title="Clear conversation context">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>New Chat</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 0: HOME DASHBOARD (Phase 9) -->
+      <section class="view active" id="view-home" role="tabpanel">
+        <div class="dash-layout">
+          <div class="dash-hero">
+            <div>
+              <span class="dash-brand-kicker">THINK • LEARN • AUTOMATE</span>
+              <h2 id="dashGreeting">Welcome back to NEXORA AI</h2>
+              <p class="dash-clock" id="dashClock">—</p>
+            </div>
+            <div class="dash-quick-actions">
+              <button type="button" class="primary-btn" data-goto="chat">Open AI Chat</button>
+              <button type="button" class="secondary-btn" data-goto="voice">Start Voice</button>
+              <button type="button" class="secondary-btn" data-quick-open="task">+ Quick Task</button>
+              <button type="button" class="secondary-btn" data-quick-open="note">+ Quick Note</button>
+              <button type="button" class="secondary-btn" data-quick-open="reminder">+ Quick Reminder</button>
+            </div>
+          </div>
+
+          <p class="memory-feedback" id="dashFeedback" hidden></p>
+
+          <!-- Inline Quick Action Drawer (Real SQLite APIs) -->
+          <div class="dash-quick-drawer" id="dashQuickDrawer" hidden>
+            <div class="dash-card-head">
+              <h3 id="dashQuickTitle">Quick Add</h3>
+              <button type="button" class="dash-link-btn" id="dashQuickClose">Close</button>
+            </div>
+            <form class="life-form" id="dashQuickForm" autocomplete="off">
+              <input type="text" id="dashQuickInput" class="memory-input" placeholder="Enter details…" required />
+              <select id="dashQuickMeta" class="styled-select"></select>
+              <input type="text" id="dashQuickWhen" class="memory-input" placeholder="Optional date/time (YYYY-MM-DD HH:MM)" />
+              <button type="submit" class="primary-btn">Save</button>
+            </form>
+          </div>
+
+          <!-- Real KPI Strip -->
+          <div class="dash-kpi-grid" id="dashKpis"></div>
+
+          <!-- Real Analytics & Progress Charts (pure CSS, lightweight) -->
+          <div class="dash-charts-grid">
+            <div class="dash-card">
+              <div class="dash-card-head">
+                <h3>Task Completion</h3>
+                <button type="button" class="dash-link-btn" data-goto="tasks">Manage</button>
+              </div>
+              <div class="donut-row">
+                <div class="donut-chart" id="dashTaskDonut" data-label="0%"></div>
+                <div class="donut-legend" id="dashTaskLegend"></div>
+              </div>
+            </div>
+
+            <div class="dash-card">
+              <div class="dash-card-head">
+                <h3>Study Sessions (7d)</h3>
+                <button type="button" class="dash-link-btn" data-goto="study">Study</button>
+              </div>
+              <div class="weekly-chart" id="dashStudyChart"></div>
+              <p class="chart-empty" id="dashStudyEmpty" hidden>No study sessions recorded in the last 7 days.</p>
+              <p class="study-formula" id="dashStudyNote">Formula: Completed Topics ÷ Total Curriculum Topics.</p>
+            </div>
+
+            <div class="dash-card">
+              <div class="dash-card-head">
+                <h3>Career &amp; Automation Health</h3>
+                <button type="button" class="dash-link-btn" data-goto="automation">Automations</button>
+              </div>
+              <div class="subject-meta" id="dashCareerBarLabel">Career readiness: 0%</div>
+              <div class="progress-track"><div class="progress-fill" id="dashCareerBar" style="width:0%"></div></div>
+              <div class="subject-meta" id="dashAutoBarLabel">Automation runs: 0 ok / 0 failed</div>
+              <div class="dual-bar">
+                <div class="dual-bar-ok" id="dashAutoBarOk" style="width:0%"></div>
+                <div class="dual-bar-err" id="dashAutoBarErr" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detail Cards Grid -->
+          <div class="dash-card-grid">
+            <div class="dash-card">
+              <div class="dash-card-head">
+                <h3>Tasks Due Today / Pending</h3>
+                <button type="button" class="dash-link-btn" data-goto="tasks">View all</button>
+              </div>
+              <ul class="dash-list" id="dashTasksList"></ul>
+            </div>
+
+            <div class="dash-card">
+              <div class="dash-card-head">
+                <h3>Pending Reminders</h3>
+                <button type="button" class="dash-link-btn" data-goto="reminders">View all</button>
+              </div>
+              <ul class="dash-list" id="dashRemindersList"></ul>
+            </div>
+
+            <div class="dash-card">
+              <div class="dash-card-head">
+                <h3>Active Automations &amp; History</h3>
+                <button type="button" class="dash-link-btn" data-goto="automation">Open Center</button>
+              </div>
+              <ul class="dash-list" id="dashAutosList"></ul>
+            </div>
+
+            <div class="dash-card">
+              <div class="dash-card-head">
+                <h3>Recent Activity &amp; Conversations</h3>
+                <button type="button" class="dash-link-btn" data-goto="chat">Open Chat</button>
+              </div>
+              <div class="activity-tabs" id="dashActivityTabs" role="tablist">
+                <button type="button" class="filter-pill active" data-act-filter="all">All</button>
+                <button type="button" class="filter-pill" data-act-filter="chat">Chat</button>
+                <button type="button" class="filter-pill" data-act-filter="automation">Automation</button>
+                <button type="button" class="filter-pill" data-act-filter="study">Study</button>
+              </div>
+              <ul class="dash-list" id="dashConvsList"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: AI CHAT -->
+      <section class="view" id="view-chat" role="tabpanel">
+        <!-- Animated Central Voice Orb & Waveform -->
+        <div class="orb-stage" id="orbStage" data-state="idle">
+          <div class="orb-container" id="orbVisual" aria-hidden="true">
+            <div class="orb-glow"></div>
+            <div class="orb-halo"></div>
+            <div class="orb-ring ring-outer"></div>
+            <div class="orb-ring ring-mid"></div>
+            <div class="orb-core">
+              <div class="orb-shine"></div>
+            </div>
+          </div>
+
+          <div class="orb-meta">
+            <div class="waveform" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <p class="orb-status-text" id="orbStatusText">Ready to assist</p>
+            <p class="orb-subtext" id="orbSubtext">Ask anything by typing below or click the microphone to speak.</p>
+          </div>
+
+          <!-- Starter Prompt Chips (hidden once conversation starts) -->
+          <div class="starter-chips" id="starterChips">
+            <button class="chip-btn" data-prompt="Explain Python lists with a simple example.">Explain Python lists</button>
+            <button class="chip-btn" data-prompt="Give me a beginner-friendly DSA study tip.">DSA study tip</button>
+            <button class="chip-btn" data-prompt="How does Generative AI work in simple terms?">How GenAI works</button>
+          </div>
+        </div>
+
+        <!-- Scrollable Chat Messages -->
+        <div class="chat-feed" id="chatFeed" aria-live="polite"></div>
+
+        <!-- Notice Banner for voice/API errors -->
+        <div class="toast-banner" id="toastBanner" role="alert" hidden>
+          <span id="toastText"></span>
+          <button class="toast-close" id="toastClose" aria-label="Dismiss">&times;</button>
+        </div>
+
+        <!-- Bottom Composer Dock -->
+        <div class="composer-wrap">
+          <form class="composer" id="chatForm" autocomplete="off">
+            <button
+              type="button"
+              class="mic-btn"
+              id="micBtn"
+              title="Click to speak (uses your microphone)"
+              aria-label="Start voice input"
+            >
+              <span class="mic-pulse" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10a7 7 0 0 0 14 0" />
+                <line x1="12" y1="17" x2="12" y2="22" />
+                <line x1="8" y1="22" x2="16" y2="22" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="web-btn active"
+              id="webSearchBtn"
+              title="Toggle optional web search (for current events, sports & news)"
+              aria-label="Toggle optional web search"
+              aria-pressed="true"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+            </button>
+
+            <textarea
+              id="messageInput"
+              class="composer-input"
+              rows="1"
+              maxlength="8000"
+              placeholder="Message NEXORA AI..."
+              aria-label="Message NEXORA AI"
+            ></textarea>
+
+            <button
+              type="submit"
+              class="send-btn"
+              id="sendBtn"
+              title="Send message"
+              aria-label="Send message"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m22 2-7 20-4-9-9-4Z" />
+                <path d="M22 2 11 13" />
+              </svg>
+            </button>
+          </form>
+          <p class="composer-hint">Press <strong>Enter</strong> to send &bull; <strong>Shift + Enter</strong> for new line &bull; <strong>Mic</strong> for voice &bull; <strong>Globe</strong> for web search &bull; <strong>Ctrl + K</strong> to focus &bull; <span>NEXORA AI &mdash; THINK • LEARN • AUTOMATE</span></p>
+        </div>
+      </section>
+
+      <!-- VIEW 1B: DEDICATED VOICE ASSISTANT (Phase 9) -->
+      <section class="view" id="view-voice" role="tabpanel">
+        <div class="voice-stage">
+          <div class="orb-stage" id="voiceOrbStage" data-state="idle">
+            <div class="orb-container" aria-hidden="true">
+              <div class="orb-glow"></div>
+              <div class="orb-halo"></div>
+              <div class="orb-ring ring-outer"></div>
+              <div class="orb-ring ring-mid"></div>
+              <div class="orb-core"><div class="orb-shine"></div></div>
+            </div>
+            <div class="orb-meta">
+              <div class="waveform" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <p class="orb-status-text" id="voiceStatusText">Ready to listen</p>
+              <p class="orb-subtext">Tap the microphone below to speak directly with NEXORA AI, or use text fallback.</p>
+            </div>
+          </div>
+
+          <div class="voice-status-pills">
+            <span class="v-pill active" id="vPillIdle">Idle</span>
+            <span class="v-pill" id="vPillListening">Listening</span>
+            <span class="v-pill" id="vPillThinking">Processing</span>
+            <span class="v-pill" id="vPillSpeaking">Speaking</span>
+          </div>
+
+          <button type="button" class="voice-big-mic" id="voiceBigMicBtn" title="Speak to NEXORA AI" aria-label="Activate microphone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2" width="6" height="12" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0" />
+              <line x1="12" y1="17" x2="12" y2="22" />
+              <line x1="8" y1="22" x2="16" y2="22" />
+            </svg>
+          </button>
+
+          <p class="memory-feedback" id="voiceViewFeedback" hidden></p>
+
+          <div class="voice-transcript" id="voiceTranscript" aria-live="polite">
+            <div class="memory-empty">Your voice conversation transcript will appear here.</div>
+          </div>
+
+          <form class="voice-fallback-form" id="voiceFallbackForm" autocomplete="off">
+            <input type="text" id="voiceFallbackInput" class="memory-input" placeholder="Text fallback — type a command or question if mic is unavailable…" />
+            <button type="submit" class="primary-btn">Send &amp; Speak</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MEMORY (Phase 3 - Active SQLite Store) -->
+      <section class="view" id="view-memory" role="tabpanel">
+        <div class="memory-layout">
+          <div class="memory-header-card">
+            <div>
+              <h2>Personal Memory</h2>
+              <p class="card-desc">Stored locally in SQLite (<code>database/manii_memory.db</code>). Only explicit requests are saved — never passwords or API keys.</p>
+            </div>
+            <div class="memory-stats">
+              <span class="memory-total-pill" id="memoryTotalPill">0 Saved</span>
+              <button class="secondary-btn" id="refreshMemoriesBtn" type="button">Refresh</button>
+            </div>
+          </div>
+
+          <form class="memory-add-card" id="memoryAddForm" autocomplete="off">
+            <input
+              type="text"
+              id="memoryContentInput"
+              class="memory-input"
+              maxlength="500"
+              placeholder="Add a memory (e.g., My goal is to become a GenAI Engineer)"
+              required
+            />
+            <select id="memoryCategoryInput" class="styled-select">
+              <option value="">Auto-detect category</option>
+              <option value="Personal preferences">Personal preferences</option>
+              <option value="Career goals">Career goals</option>
+              <option value="Education">Education</option>
+              <option value="Projects">Projects</option>
+              <option value="Skills">Skills</option>
+              <option value="Learning progress">Learning progress</option>
+              <option value="Important notes">Important notes</option>
+            </select>
+            <button type="submit" class="primary-btn">Save Memory</button>
+          </form>
+
+          <p class="memory-feedback" id="memoryFeedback" hidden></p>
+
+          <div class="memory-filters" id="memoryFilters">
+            <button type="button" class="filter-pill active" data-category="all">All</button>
+            <button type="button" class="filter-pill" data-category="Personal preferences">Preferences</button>
+            <button type="button" class="filter-pill" data-category="Career goals">Career goals</button>
+            <button type="button" class="filter-pill" data-category="Education">Education</button>
+            <button type="button" class="filter-pill" data-category="Projects">Projects</button>
+            <button type="button" class="filter-pill" data-category="Skills">Skills</button>
+            <button type="button" class="filter-pill" data-category="Learning progress">Progress</button>
+            <button type="button" class="filter-pill" data-category="Important notes">Notes</button>
+          </div>
+
+          <div class="memory-list" id="memoryList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: DAILY LIFE MANAGER (Phase 5) -->
+      <section class="view" id="view-tasks" role="tabpanel">
+        <div class="life-layout">
+          <div class="life-tabs" id="lifeTabs" role="tablist">
+            <button type="button" class="filter-pill active" data-life-tab="tasks">Tasks</button>
+            <button type="button" class="filter-pill" data-life-tab="calendar">Calendar</button>
+            <button type="button" class="filter-pill" data-life-tab="reminders">Reminders</button>
+            <button type="button" class="filter-pill" data-life-tab="notes">Notes</button>
+            <button type="button" class="filter-pill" data-life-tab="expenses">Expenses</button>
+            <button type="button" class="filter-pill" data-life-tab="summary">Daily Summary</button>
+          </div>
+          <p class="memory-feedback" id="lifeFeedback" hidden></p>
+
+          <!-- Sub-tab: Tasks -->
+          <div class="life-panel active" id="life-tasks">
+            <form class="life-form" id="taskForm" autocomplete="off">
+              <input type="text" id="taskTitle" class="memory-input" placeholder="Add a task (e.g., Study Python loops)" required />
+              <select id="taskPriority" class="styled-select">
+                <option value="high">High</option>
+                <option value="medium" selected>Medium</option>
+                <option value="low">Low</option>
+              </select>
+              <input type="date" id="taskDueDate" class="styled-select" />
+              <button type="submit" class="primary-btn">Add Task</button>
+            </form>
+            <div class="memory-filters" id="taskFilters">
+              <button type="button" class="filter-pill active" data-task-filter="all">All</button>
+              <button type="button" class="filter-pill" data-task-filter="pending">Pending</button>
+              <button type="button" class="filter-pill" data-task-filter="completed">Completed</button>
+            </div>
+            <div class="memory-list" id="taskList"></div>
+          </div>
+
+          <!-- Sub-tab: Calendar / Schedule -->
+          <div class="life-panel" id="life-calendar">
+            <form class="life-form" id="scheduleForm" autocomplete="off">
+              <input type="text" id="schedTitle" class="memory-input" placeholder="Activity (e.g., DSA practice)" required />
+              <input type="date" id="schedDate" class="styled-select" required />
+              <input type="time" id="schedStart" class="styled-select" value="09:00" required />
+              <button type="submit" class="primary-btn">Schedule</button>
+            </form>
+            <div class="memory-list" id="scheduleList"></div>
+          </div>
+
+          <!-- Sub-tab: Reminders -->
+          <div class="life-panel" id="life-reminders">
+            <form class="life-form" id="reminderForm" autocomplete="off">
+              <input type="text" id="remMessage" class="memory-input" placeholder="Remind me to…" required />
+              <input type="datetime-local" id="remDueAt" class="styled-select" required />
+              <select id="remRecurrence" class="styled-select">
+                <option value="none">Once</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+              </select>
+              <button type="submit" class="primary-btn">Set Reminder</button>
+            </form>
+            <div class="memory-list" id="reminderList"></div>
+          </div>
+
+          <!-- Sub-tab: Notes -->
+          <div class="life-panel" id="life-notes">
+            <form class="life-form notes-form" id="noteForm" autocomplete="off">
+              <input type="text" id="noteTitle" class="memory-input" placeholder="Note title" />
+              <select id="noteCategory" class="styled-select">
+                <option value="General">General</option>
+                <option value="Study">Study</option>
+                <option value="Work">Work</option>
+                <option value="Project">Project</option>
+                <option value="Personal">Personal</option>
+                <option value="Important">Important</option>
+              </select>
+              <input type="text" id="noteContent" class="memory-input note-content-input" placeholder="Write note content…" required />
+              <button type="submit" class="primary-btn">Save Note</button>
+            </form>
+            <input type="search" id="noteSearch" class="memory-input" placeholder="Search notes by keyword or category…" />
+            <div class="memory-list" id="noteList"></div>
+          </div>
+
+          <!-- Sub-tab: Expenses -->
+          <div class="life-panel" id="life-expenses">
+            <div class="expense-totals">
+              <div class="stat-card"><span>Today's Spending</span><strong id="expDailyTotal">₹0.00</strong></div>
+              <div class="stat-card"><span>This Month</span><strong id="expMonthlyTotal">₹0.00</strong></div>
+            </div>
+            <form class="life-form" id="expenseForm" autocomplete="off">
+              <input type="number" step="0.01" min="0.01" id="expAmount" class="memory-input" placeholder="Amount (₹)" required />
+              <select id="expCategory" class="styled-select">
+                <option value="Food">Food</option>
+                <option value="Transport">Transport</option>
+                <option value="Study">Study</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Bills">Bills</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Other">Other</option>
+              </select>
+              <input type="text" id="expDesc" class="memory-input" placeholder="Description" />
+              <button type="submit" class="primary-btn">Log Expense</button>
+            </form>
+            <div class="memory-list" id="expenseList"></div>
+          </div>
+
+          <!-- Sub-tab: Daily Summary -->
+          <div class="life-panel" id="life-summary">
+            <div class="summary-grid" id="summaryGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: STUDY & LEARNING ASSISTANT (Phase 6) -->
+      <section class="view" id="view-study" role="tabpanel">
+        <div class="life-layout">
+          <div class="life-tabs" id="studyTabs" role="tablist">
+            <button type="button" class="filter-pill active" data-study-tab="overview">Overview &amp; Subjects</button>
+            <button type="button" class="filter-pill" data-study-tab="tutor">AI Tutor</button>
+            <button type="button" class="filter-pill" data-study-tab="quiz">MCQ Quiz</button>
+            <button type="button" class="filter-pill" data-study-tab="coding">Coding Tutor</button>
+            <button type="button" class="filter-pill" data-study-tab="interview">Mock Interview</button>
+            <button type="button" class="filter-pill" data-study-tab="planner">Study Planner</button>
+          </div>
+          <p class="memory-feedback" id="studyFeedback" hidden></p>
+
+          <!-- Sub-tab: Overview & Subjects -->
+          <div class="life-panel active" id="study-overview">
+            <div class="study-kpis" id="studyKpis"></div>
+            <div class="study-subjects-grid" id="studySubjectsGrid"></div>
+            <div class="summary-grid">
+              <div class="summary-card">
+                <h4>Weekly Progress</h4>
+                <div class="weekly-chart" id="studyWeeklyChart"></div>
+              </div>
+              <div class="summary-card">
+                <h4>Strengths &amp; Focus Areas</h4>
+                <div id="studyInsights"></div>
+              </div>
+              <div class="summary-card">
+                <h4>Recent Learning Activity</h4>
+                <ul id="studyRecentList"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: AI Tutor -->
+          <div class="life-panel" id="study-tutor">
+            <form class="life-form" id="lessonForm">
+              <select id="lessonSubject" class="styled-select"></select>
+              <input type="text" id="lessonTopic" class="memory-input" placeholder="Topic (e.g., Functions & Scope)" required />
+              <select id="lessonDifficulty" class="styled-select">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+              <button type="submit" class="primary-btn">Teach Me</button>
+            </form>
+            <div class="study-output-card" id="lessonOutput" hidden>
+              <div class="memory-card-top">
+                <strong id="lessonOutputTitle">Lesson</strong>
+                <button type="button" class="secondary-btn" id="markTopicDoneBtn">Mark Completed</button>
+              </div>
+              <div class="msg-content study-prose" id="lessonOutputBody"></div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: MCQ Quiz -->
+          <div class="life-panel" id="study-quiz">
+            <form class="life-form" id="quizGenForm">
+              <select id="quizSubject" class="styled-select"></select>
+              <input type="text" id="quizTopic" class="memory-input" placeholder="Topic (optional)" />
+              <select id="quizDifficulty" class="styled-select">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+              <button type="submit" class="primary-btn">Generate Quiz</button>
+            </form>
+            <div id="quizArea" class="memory-list"></div>
+            <div class="summary-card">
+              <h4>Recent Quiz History</h4>
+              <ul id="quizHistoryList"></ul>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Safe Coding Tutor -->
+          <div class="life-panel" id="study-coding">
+            <div class="life-form">
+              <select id="codeLang" class="styled-select">
+                <option value="Python">Python</option>
+                <option value="Java">Java</option>
+              </select>
+              <input type="text" id="codeTopic" class="memory-input" placeholder="Topic (e.g., Loops, Recursion)" />
+              <select id="codeDifficulty" class="styled-select">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+              <button type="button" class="secondary-btn" id="genProblemBtn">New Problem</button>
+            </div>
+            <div class="study-output-card" id="codeProblemCard" hidden>
+              <div class="msg-content study-prose" id="codeProblemBody"></div>
+            </div>
+            <textarea id="codeEditor" class="code-editor" rows="9" placeholder="Paste or write your Python or Java code here (safe static review — never executes arbitrary code)..."></textarea>
+            <div class="settings-actions">
+              <button type="button" class="primary-btn" data-code-mode="explain">Explain Line-by-Line</button>
+              <button type="button" class="secondary-btn" data-code-mode="debug">Find Bugs / Debug</button>
+              <button type="button" class="secondary-btn" data-code-mode="assess">Assess Solution</button>
+            </div>
+            <div class="study-output-card" id="codeFeedbackCard" hidden>
+              <div class="msg-content study-prose" id="codeFeedbackBody"></div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Mock Interview -->
+          <div class="life-panel" id="study-interview">
+            <form class="life-form" id="interviewStartForm">
+              <select id="intSubject" class="styled-select"></select>
+              <input type="text" id="intTopic" class="memory-input" placeholder="Topic (e.g., RAG, OOP, JOINs)" />
+              <select id="intCount" class="styled-select">
+                <option value="3" selected>3 Questions</option>
+                <option value="5">5 Questions</option>
+              </select>
+              <button type="submit" class="primary-btn">Start Interview</button>
+            </form>
+            <div class="study-output-card" id="interviewActiveCard" hidden>
+              <div class="memory-card-top">
+                <span class="memory-cat-badge" id="intProgressBadge">Q1/3</span>
+                <strong id="intActiveTitle">Interview</strong>
+              </div>
+              <p class="memory-text" id="intQuestionText"></p>
+              <div class="interview-answer-row">
+                <button type="button" class="mic-btn" id="intMicBtn" title="Answer by voice" aria-label="Answer by voice">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10a7 7 0 0 0 14 0" /><line x1="12" y1="17" x2="12" y2="22" /></svg>
+                </button>
+                <textarea id="intAnswerInput" class="memory-input" rows="3" placeholder="Type or speak your answer…"></textarea>
+                <button type="button" class="primary-btn" id="intSubmitAnswerBtn">Submit</button>
+              </div>
+              <div class="msg-content study-prose" id="intFeedbackBody"></div>
+            </div>
+            <div class="summary-card">
+              <h4>Past Interview Reports</h4>
+              <ul id="interviewHistoryList"></ul>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Study Planner -->
+          <div class="life-panel" id="study-planner">
+            <form class="life-form" id="planForm">
+              <select id="planSubject" class="styled-select"></select>
+              <input type="text" id="planTopic" class="memory-input" placeholder="Topic / Goal" required />
+              <input type="date" id="planDate" class="styled-select" required />
+              <button type="submit" class="primary-btn">Add Plan</button>
+            </form>
+            <div class="settings-actions">
+              <button type="button" class="secondary-btn" id="genRevisionBtn">Generate Revision Schedule</button>
+            </div>
+            <div class="memory-list" id="studyPlanList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CAREER & PLACEMENT ASSISTANT (Phase 7) -->
+      <section class="view" id="view-career" role="tabpanel">
+        <div class="life-layout">
+          <div class="life-tabs" id="careerTabs" role="tablist">
+            <button type="button" class="filter-pill active" data-career-tab="overview">Overview</button>
+            <button type="button" class="filter-pill" data-career-tab="goals">Goals &amp; Plan</button>
+            <button type="button" class="filter-pill" data-career-tab="resume">Resume</button>
+            <button type="button" class="filter-pill" data-career-tab="jobs">Jobs &amp; Search</button>
+            <button type="button" class="filter-pill" data-career-tab="skills">Skill Gap</button>
+            <button type="button" class="filter-pill" data-career-tab="interview">Interview Coach</button>
+            <button type="button" class="filter-pill" data-career-tab="projects">Projects</button>
+          </div>
+          <p class="memory-feedback" id="careerFeedback" hidden></p>
+
+          <!-- Sub-tab: Overview -->
+          <div class="life-panel active" id="career-overview">
+            <div class="study-kpis" id="careerKpis"></div>
+            <div class="summary-grid">
+              <div class="summary-card"><h4>Upcoming Deadlines</h4><ul id="careerDeadlines"></ul></div>
+              <div class="summary-card"><h4>Resume Status</h4><p class="subject-meta" id="careerResumeMeta">Not reviewed yet.</p></div>
+              <div class="summary-card"><h4>Placement Tracks</h4><div id="careerTracksSummary"></div></div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Goals & Milestones -->
+          <div class="life-panel" id="career-goals">
+            <form class="life-form" id="careerGoalForm">
+              <input type="text" id="goalTitle" class="memory-input" placeholder="Career goal (e.g., Land GenAI Internship)" required />
+              <input type="text" id="goalRole" class="memory-input" placeholder="Target role" />
+              <input type="text" id="goalCompanies" class="memory-input" placeholder="Preferred companies" />
+              <button type="submit" class="primary-btn">Save Goal</button>
+            </form>
+            <div class="memory-list" id="careerGoalsList"></div>
+            <form class="life-form" id="milestoneForm">
+              <select id="msTrack" class="styled-select">
+                <option value="Technical">Technical</option>
+                <option value="Aptitude">Aptitude</option>
+                <option value="Communication">Communication</option>
+              </select>
+              <input type="text" id="msTitle" class="memory-input" placeholder="Preparation milestone…" required />
+              <input type="date" id="msDate" class="styled-select" />
+              <button type="submit" class="secondary-btn">Add Milestone</button>
+            </form>
+            <div class="memory-list" id="careerMilestonesList"></div>
+          </div>
+
+          <!-- Sub-tab: Resume Assistant -->
+          <div class="life-panel" id="career-resume">
+            <div class="life-form">
+              <input type="text" id="resumeRole" class="memory-input" placeholder="Target Role (e.g., Software Engineer)" value="Software Engineer" />
+              <select id="resumeMode" class="styled-select">
+                <option value="review">Resume Review</option>
+                <option value="ats">ATS Tips</option>
+                <option value="skills">Skills Section</option>
+                <option value="project_bullets">Project Bullets</option>
+                <option value="summary">Professional Summary</option>
+                <option value="customize">Customize for JD</option>
+              </select>
+              <input type="file" id="resumeFile" class="styled-select" accept=".txt,.md,.pdf" />
+              <button type="button" class="secondary-btn" id="uploadResumeBtn">Analyze File</button>
+            </div>
+            <textarea id="resumeText" class="code-editor" rows="8" placeholder="Paste your resume text here (stays local/private — NEXORA AI never invents fake qualifications or publishes your data)..."></textarea>
+            <div class="settings-actions">
+              <button type="button" class="primary-btn" id="analyzeResumeBtn">Analyze Resume Text</button>
+            </div>
+            <div class="study-output-card" id="resumeOutputCard" hidden>
+              <div class="msg-content study-prose" id="resumeOutputBody"></div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Jobs & Live Search -->
+          <div class="life-panel" id="career-jobs">
+            <form class="life-form" id="jobSearchForm">
+              <input type="text" id="jobSearchQuery" class="memory-input" placeholder="Live search (e.g., GenAI Engineer internships India)" required />
+              <button type="submit" class="secondary-btn">Find Live Jobs</button>
+            </form>
+            <div id="jobSearchResults" class="memory-list"></div>
+            <form class="life-form" id="jobAddForm">
+              <input type="text" id="jobCompany" class="memory-input" placeholder="Company" required />
+              <input type="text" id="jobTitle" class="memory-input" placeholder="Job Title" required />
+              <select id="jobStatus" class="styled-select">
+                <option>Interested</option><option>Preparing</option><option>Applied</option>
+                <option>Assessment</option><option>Interview</option><option>Selected</option><option>Rejected</option>
+              </select>
+              <button type="submit" class="primary-btn">Track Job</button>
+            </form>
+            <div class="memory-list" id="jobsList"></div>
+          </div>
+
+          <!-- Sub-tab: Skill Gap Analyzer -->
+          <div class="life-panel" id="career-skills">
+            <form class="life-form" id="skillForm">
+              <input type="text" id="skillName" class="memory-input" placeholder="Skill (e.g., Python, SQL, LangGraph)" required />
+              <select id="skillCategory" class="styled-select">
+                <option>Technical</option><option>Aptitude</option><option>Communication</option><option>Tool</option>
+              </select>
+              <input type="number" id="skillProf" class="memory-input" min="0" max="100" value="65" placeholder="0–100%" />
+              <button type="submit" class="primary-btn">Save Skill</button>
+            </form>
+            <div class="memory-list" id="skillsList"></div>
+            <form class="life-form" id="skillGapForm">
+              <input type="text" id="gapRequired" class="memory-input" placeholder="Required skills (comma-separated: Python, SQL, Docker, LangGraph)" required />
+              <input type="text" id="gapRole" class="memory-input" placeholder="Target Role" value="GenAI Engineer" />
+              <button type="submit" class="secondary-btn">Analyze Gap</button>
+            </form>
+            <div class="study-output-card" id="gapOutputCard" hidden>
+              <div class="msg-content study-prose" id="gapOutputBody"></div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Adaptive Interview Coach -->
+          <div class="life-panel" id="career-interview">
+            <form class="life-form" id="cIntStartForm">
+              <select id="cIntType" class="styled-select">
+                <option value="Technical">Technical</option>
+                <option value="HR">HR</option>
+                <option value="Company">Company-Specific</option>
+              </select>
+              <input type="text" id="cIntTopic" class="memory-input" placeholder="Topic (e.g., Python, Leadership)" value="Python" required />
+              <input type="text" id="cIntCompany" class="memory-input" placeholder="Company (optional)" />
+              <button type="submit" class="primary-btn">Start Coach</button>
+            </form>
+            <div class="study-output-card" id="cIntActiveCard" hidden>
+              <div class="memory-card-top">
+                <span class="memory-cat-badge" id="cIntBadge">Q1/3</span>
+                <strong id="cIntMeta">Adaptive</strong>
+              </div>
+              <p class="memory-text" id="cIntQuestion"></p>
+              <div class="interview-answer-row">
+                <button type="button" class="mic-btn" id="cIntMicBtn" title="Speak answer" aria-label="Speak interview answer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10a7 7 0 0 0 14 0" /><line x1="12" y1="17" x2="12" y2="22" /></svg>
+                </button>
+                <textarea id="cIntAnswer" class="memory-input" rows="3" placeholder="Type or speak your answer…"></textarea>
+                <button type="button" class="primary-btn" id="cIntSubmitBtn">Submit</button>
+              </div>
+              <div class="msg-content study-prose" id="cIntFeedback"></div>
+            </div>
+            <div class="summary-card"><h4>Interview History</h4><ul id="cIntHistory"></ul></div>
+          </div>
+
+          <!-- Sub-tab: Project Portfolio -->
+          <div class="life-panel" id="career-projects">
+            <form class="life-form" id="projectForm">
+              <input type="text" id="projName" class="memory-input" placeholder="Project name (e.g., NEXORA AI)" required />
+              <input type="text" id="projTech" class="memory-input" placeholder="Technologies (Python, Gemini, FastAPI)" />
+              <input type="url" id="projGithub" class="memory-input" placeholder="GitHub URL (optional)" />
+              <button type="submit" class="primary-btn">Add Project</button>
+            </form>
+            <input type="text" id="projDesc" class="memory-input" placeholder="Short project description…" />
+            <div class="memory-list" id="projectsList"></div>
+            <div class="study-output-card" id="projOutputCard" hidden>
+              <div class="msg-content study-prose" id="projOutputBody"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: AUTOMATION ENGINE (Phase 8) -->
+      <section class="view" id="view-automation" role="tabpanel">
+        <div class="life-layout">
+          <div class="life-tabs" id="autoTabs" role="tablist">
+            <button type="button" class="filter-pill active" data-auto-tab="jobs">Jobs &amp; Workflows</button>
+            <button type="button" class="filter-pill" data-auto-tab="reports">Reports</button>
+            <button type="button" class="filter-pill" data-auto-tab="files">File Organizer</button>
+            <button type="button" class="filter-pill" data-auto-tab="logs">Execution Logs</button>
+          </div>
+          <p class="memory-feedback" id="autoFeedback" hidden></p>
+
+          <!-- Sub-tab: Jobs & Workflows -->
+          <div class="life-panel active" id="auto-jobs">
+            <div class="study-kpis" id="autoKpis"></div>
+            <form class="life-form" id="autoCreateForm" autocomplete="off">
+              <input type="text" id="autoName" class="memory-input" placeholder="Automation name (e.g., Evening Python Routine)" required />
+              <select id="autoTrigger" class="styled-select">
+                <option value="daily" selected>Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="once">One-time</option>
+              </select>
+              <input type="text" id="autoSchedule" class="memory-input" placeholder="09:00 | Sunday 18:00 | YYYY-MM-DD HH:MM" value="09:00" required />
+              <select id="autoAction" class="styled-select">
+                <option value="daily_report">Daily Productivity Report</option>
+                <option value="weekly_study_report">Weekly Study Report</option>
+                <option value="daily_study_workflow">Daily Study Workflow (multi-step)</option>
+                <option value="pending_tasks_summary">Pending Tasks Summary</option>
+                <option value="career_summary">Career Prep Summary</option>
+                <option value="reminder_alert">Scheduled Reminder Alert</option>
+                <option value="file_preview">File Organization Preview (safe)</option>
+              </select>
+              <button type="submit" class="primary-btn">Create</button>
+            </form>
+            <div class="memory-list" id="autoJobsList"></div>
+          </div>
+
+          <!-- Sub-tab: Reports -->
+          <div class="life-panel" id="auto-reports">
+            <div class="settings-actions">
+              <button type="button" class="primary-btn" data-auto-report="daily_productivity">Daily Productivity</button>
+              <button type="button" class="secondary-btn" data-auto-report="weekly_study">Weekly Study</button>
+              <button type="button" class="secondary-btn" data-auto-report="pending_tasks">Pending Tasks</button>
+              <button type="button" class="secondary-btn" data-auto-report="career_preparation">Career Prep</button>
+            </div>
+            <div class="study-output-card" id="autoReportCard" hidden>
+              <div class="memory-card-top">
+                <strong id="autoReportTitle">Report</strong>
+              </div>
+              <div class="msg-content study-prose" id="autoReportBody"></div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Safe File Organizer -->
+          <div class="life-panel" id="auto-files">
+            <div class="memory-header-card">
+              <div>
+                <h3>Safe File Organizer (<code>data/</code> only)</h3>
+                <p class="card-desc">Starts in read-only dry-run preview mode. Detects duplicate files by SHA-256 hash. Never deletes files automatically and requires your explicit confirmation before moving.</p>
+              </div>
+            </div>
+            <div class="life-form">
+              <input type="text" id="autoFolderInput" class="memory-input" placeholder="Subfolder inside data/ (leave blank for data/ root)" />
+              <button type="button" class="primary-btn" id="autoPreviewFilesBtn">Preview (Dry Run)</button>
+              <button type="button" class="danger-btn" id="autoApplyFilesBtn" disabled>Confirm Move</button>
+            </div>
+            <div class="study-output-card" id="autoFilesCard" hidden>
+              <div class="msg-content study-prose" id="autoFilesBody"></div>
+            </div>
+          </div>
+
+          <!-- Sub-tab: Execution Logs -->
+          <div class="life-panel" id="auto-logs">
+            <div class="settings-actions">
+              <button type="button" class="secondary-btn" id="autoRefreshLogsBtn">Refresh Logs</button>
+            </div>
+            <div class="memory-list" id="autoLogsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: SETTINGS (Live safe config & voice controls) -->
+      <section class="view" id="view-settings" role="tabpanel">
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3>Assistant &amp; AI Configuration</h3>
+            <p class="card-desc">Loaded safely from your local <code>.env</code> file. API keys are never exposed in the browser.</p>
+            <div class="kv-list">
+              <div class="kv-row"><span>Assistant Name</span><strong id="setName">—</strong></div>
+              <div class="kv-row"><span>Active Model</span><strong id="setModel">—</strong></div>
+              <div class="kv-row"><span>API Key Status</span><strong id="setKeyStatus">—</strong></div>
+              <div class="kv-row"><span>Temperature</span><strong id="setTemp">—</strong></div>
+              <div class="kv-row"><span>Max Output Tokens</span><strong id="setTokens">—</strong></div>
+              <div class="kv-row"><span>History Limit</span><strong id="setHistory">—</strong></div>
+              <div class="kv-row"><span>Turns Used</span><strong id="setTurns">0</strong></div>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3>Voice Controls</h3>
+            <p class="card-desc">Live session controls connected to your local <code>pyttsx3</code> speaker and <code>SpeechRecognition</code> microphone.</p>
+
+            <label class="toggle-row">
+              <span>Speak AI replies aloud</span>
+              <input type="checkbox" id="setTtsEnabled" checked />
+              <span class="toggle-track"></span>
+            </label>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Speech Speed (WPM)</span>
+                <strong id="setRateValue">175</strong>
+              </div>
+              <input type="range" id="setRate" min="100" max="260" step="5" value="175" />
+            </div>
+
+            <div class="control-group">
+              <label for="setLang" class="control-label"><span>Speech Recognition Language</span></label>
+              <select id="setLang" class="styled-select">
+                <option value="en-US">English (US) — en-US</option>
+                <option value="en-IN">English (India) — en-IN</option>
+                <option value="en-GB">English (UK) — en-GB</option>
+              </select>
+            </div>
+
+            <div class="settings-actions">
+              <button class="secondary-btn" id="testAudioBtn">Test Mic &amp; Speaker</button>
+              <button class="danger-btn" id="clearChatSettingsBtn">Clear Chat Context</button>
+            </div>
+            <p class="audio-check-msg" id="audioCheckMsg"></p>
+          </div>
+
+          <div class="settings-card">
+            <h3>Appearance &amp; Application Preferences</h3>
+            <p class="card-desc">Saved locally in your browser. Zero extra RAM or backend overhead.</p>
+            <div class="control-group">
+              <label for="setTheme" class="control-label"><span>Theme</span></label>
+              <select id="setTheme" class="styled-select">
+                <option value="dark">Dark Navy (Default)</option>
+                <option value="light">Clean Light</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="setStartView" class="control-label"><span>Default Startup View</span></label>
+              <select id="setStartView" class="styled-select">
+                <option value="home">Home Dashboard</option>
+                <option value="chat">AI Chat</option>
+                <option value="voice">Voice Assistant</option>
+              </select>
+            </div>
+            <label class="toggle-row">
+              <span>Show reminder &amp; automation alerts</span>
+              <input type="checkbox" id="setNotifEnabled" checked />
+              <span class="toggle-track"></span>
+            </label>
+            <label class="toggle-row">
+              <span>Enable Web Search by default</span>
+              <input type="checkbox" id="setWebDefault" checked />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js?v=11"></script>
+</body>
+</html>

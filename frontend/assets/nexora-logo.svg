@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="NEXORA AI Logo">
+  <defs>
+    <linearGradient id="nexoraGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="50%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+    <linearGradient id="nexoraCore" x1="18" y1="14" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67e8f9" />
+      <stop offset="52%" stop-color="#60a5fa" />
+      <stop offset="100%" stop-color="#a78bfa" />
+    </linearGradient>
+  </defs>
+  <!-- Outer hexagonal orbital shield -->
+  <path d="M32 4 L55.5 17.5 V46.5 L32 60 L8.5 46.5 V17.5 Z" stroke="url(#nexoraGrad)" stroke-width="2.5" stroke-linejoin="round" fill="url(#nexoraGrad)" fill-opacity="0.08" />
+  <!-- Futuristic geometric N neural mark -->
+  <path d="M21 44 V20 L43 44 V20" stroke="url(#nexoraCore)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Accent nexus nodes -->
+  <circle cx="21" cy="20" r="3.2" fill="#22d3ee" />
+  <circle cx="43" cy="44" r="3.2" fill="#8b5cf6" />
+  <circle cx="32" cy="32" r="2.6" fill="#3b82f6" />
+</svg>

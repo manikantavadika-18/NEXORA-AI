@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="nxBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b132b" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+    <linearGradient id="nxStroke" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="52%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#nxBg)" />
+  <path d="M32 7 L53 19 V45 L32 57 L11 45 V19 Z" stroke="url(#nxStroke)" stroke-width="2" stroke-opacity="0.6" />
+  <path d="M21 44 V20 L43 44 V20" stroke="url(#nxStroke)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="21" cy="20" r="3" fill="#67e8f9" />
+  <circle cx="43" cy="44" r="3" fill="#c084fc" />
+</svg>
