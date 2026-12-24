@@ -393,6 +393,10 @@ class _AppState:
                 self.career_error = str(exc)
 
         self.automation_error: str | None = None
+        print(
+    f"[DB PATH DEBUG] LIFE_DB_PATH={settings.life_db_path} | "
+    f"Environment={__import__('os').getenv('LIFE_DB_PATH', 'NOT SET')}"
+)
         if automation_engine is not None:
             self.automation_engine: AutomationEngine | None = automation_engine
         else:
