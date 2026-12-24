@@ -366,10 +366,20 @@
   function showToast(message) {
     el.toastText.textContent = message;
     el.toastBanner.hidden = false;
+    if (el.voiceViewFeedback) {
+      el.voiceViewFeedback.textContent = message;
+      el.voiceViewFeedback.classList.add("error");
+      el.voiceViewFeedback.hidden = false;
+    }
   }
 
   function hideToast() {
     el.toastBanner.hidden = true;
+    if (el.voiceViewFeedback) {
+      el.voiceViewFeedback.hidden = true;
+      el.voiceViewFeedback.textContent = "";
+      el.voiceViewFeedback.classList.remove("error");
+    }
   }
 
   function formatTime(date = new Date()) {
@@ -724,21 +734,6 @@
     row.appendChild(bubble);
     el.chatFeed.appendChild(row);
     el.chatFeed.scrollTop = el.chatFeed.scrollHeight;
-
-    // Mirror latest messages into the dedicated Voice Assistant transcript.
-    if (el.voiceTranscript) {
-      if (state.messageCount === 1) el.voiceTranscript.textContent = "";
-      const vRow = document.createElement("div");
-      vRow.className = `msg-row ${role}`;
-      const vBub = document.createElement("div");
-      vBub.className = "msg-bubble";
-      const vP = document.createElement("p");
-      vP.textContent = text;
-      vBub.appendChild(vP);
-      vRow.appendChild(vBub);
-      el.voiceTranscript.appendChild(vRow);
-      el.voiceTranscript.scrollTop = el.voiceTranscript.scrollHeight;
-    }
     return row;
   }
 
@@ -746,6 +741,7 @@
     state.busy = isBusy;
     el.sendBtn.disabled = isBusy;
     el.micBtn.disabled = isBusy;
+    if (el.voiceBigMicBtn) el.voiceBigMicBtn.disabled = isBusy;
     el.webSearchBtn.disabled = isBusy;
   }
 
@@ -867,6 +863,10 @@
     state.listening = true;
     el.micBtn.classList.add("listening");
     el.micBtn.disabled = true;
+    if (el.voiceBigMicBtn) {
+      el.voiceBigMicBtn.classList.add("listening");
+      el.voiceBigMicBtn.disabled = true;
+    }
     el.sendBtn.disabled = true;
     setOrbState("listening", "Listening… speak now");
 
@@ -878,12 +878,17 @@
         const msg = data.detail || "Voice input failed. You can type your message instead.";
         showToast(msg);
         setOrbState(res.status === 408 || res.status === 422 ? "idle" : "error", "Ready to assist");
-        el.messageInput.focus();
+        if (state.activeView === "chat") {
+          el.messageInput.focus();
+        } else if (el.voiceFallbackInput && state.activeView === "voice") {
+          el.voiceFallbackInput.focus();
+        }
         return;
       }
 
       state.listening = false;
       el.micBtn.classList.remove("listening");
+      if (el.voiceBigMicBtn) el.voiceBigMicBtn.classList.remove("listening");
       if (data.transcript) {
         await sendMessage(data.transcript, { source: "voice", speakReply: state.ttsEnabled });
       }
@@ -893,8 +898,10 @@
     } finally {
       state.listening = false;
       el.micBtn.classList.remove("listening");
+      if (el.voiceBigMicBtn) el.voiceBigMicBtn.classList.remove("listening");
       if (!state.busy) {
         el.micBtn.disabled = false;
+        if (el.voiceBigMicBtn) el.voiceBigMicBtn.disabled = false;
         el.sendBtn.disabled = false;
       }
     }
@@ -904,6 +911,13 @@
     try {
       await fetch("/api/reset", { method: "POST" });
       el.chatFeed.textContent = "";
+      if (el.voiceTranscript) {
+        el.voiceTranscript.textContent = "";
+        const empty = document.createElement("div");
+        empty.className = "memory-empty";
+        empty.textContent = "Your voice conversation transcript will appear here.";
+        el.voiceTranscript.appendChild(empty);
+      }
       state.messageCount = 0;
       compactOrbIfNeeded();
       hideToast();

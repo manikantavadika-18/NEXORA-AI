@@ -113,6 +113,7 @@ def _try_windows_sapi_speak(chunks: list[str], rate_wpm: int, volume: float) -> 
         return False
 
     com_initialized = False
+    voice: Any = None
     try:
         import pythoncom  # type: ignore[import-untyped]
         import win32com.client  # type: ignore[import-untyped]
@@ -133,6 +134,8 @@ def _try_windows_sapi_speak(chunks: list[str], rate_wpm: int, volume: float) -> 
         logger.debug("Native SAPI5 failed, falling back to pyttsx3: %s", exc)
         return False
     finally:
+        # Release COM proxy references while COM is still initialized on this thread.
+        voice = None
         if com_initialized:
             try:
                 import pythoncom  # type: ignore[import-untyped]
@@ -147,6 +150,8 @@ def _try_windows_sapi_check() -> tuple[bool, str] | None:
     if sys.platform != "win32":
         return None
     com_initialized = False
+    voice: Any = None
+    tokens: Any = None
     try:
         import pythoncom  # type: ignore[import-untyped]
         import win32com.client  # type: ignore[import-untyped]
@@ -163,6 +168,9 @@ def _try_windows_sapi_check() -> tuple[bool, str] | None:
         logger.debug("SAPI5 check failed, trying pyttsx3: %s", exc)
         return None
     finally:
+        # Release COM proxy references before CoUninitialize() to avoid IUnknown errors.
+        tokens = None
+        voice = None
         if com_initialized:
             try:
                 import pythoncom  # type: ignore[import-untyped]

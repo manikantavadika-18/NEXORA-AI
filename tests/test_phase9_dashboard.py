@@ -170,8 +170,8 @@ class Phase9DashboardTests(unittest.TestCase):
         css = (PROJECT_ROOT / "frontend" / "styles.css").read_text(encoding="utf-8")
         js = (PROJECT_ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
 
-        self.assertIn("styles.css?v=11", html)
-        self.assertIn("app.js?v=11", html)
+        self.assertIn("styles.css?v=12", html)
+        self.assertIn("app.js?v=12", html)
         for view in (
             "home", "chat", "voice", "memory", "tasks", "calendar",
             "reminders", "notes", "expenses", "study", "career", "automation", "settings",

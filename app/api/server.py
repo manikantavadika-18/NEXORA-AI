@@ -584,6 +584,9 @@ def create_app(
             "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none';",
         )
+        path = request.url.path
+        if path == "/" or path.startswith("/static/"):
+            response.headers["Cache-Control"] = "no-cache"
         return response
 
     if resolved_frontend.exists():
@@ -1892,23 +1895,30 @@ def create_app(
             state.set_voice_state("listening", "Listening... speak now")
             transcript = state.listener.listen()
             state.set_voice_state("thinking", "Processing your speech...")
+            logger.info("Voice listen succeeded (%d chars).", len(transcript))
             return {"transcript": transcript}
         except MicrophoneNotFoundError as exc:
+            logger.warning("Voice listen failed: microphone not found.")
             state.set_voice_state("error", "No microphone found")
             raise HTTPException(status_code=404, detail=str(exc)) from None
         except MicrophonePermissionError as exc:
+            logger.warning("Voice listen failed: microphone permission denied.")
             state.set_voice_state("error", "Microphone blocked")
             raise HTTPException(status_code=403, detail=str(exc)) from None
         except SpeechTimeoutError as exc:
+            logger.info("Voice listen timed out (no speech detected).")
             state.set_voice_state("idle", "Ready to assist")
             raise HTTPException(status_code=408, detail=str(exc)) from None
         except SpeechNotUnderstoodError as exc:
+            logger.info("Voice listen could not transcribe audio.")
             state.set_voice_state("idle", "Could not understand speech")
             raise HTTPException(status_code=422, detail=str(exc)) from None
         except SpeechNetworkError as exc:
+            logger.warning("Voice listen failed: STT service unavailable.")
             state.set_voice_state("error", "Speech service offline")
             raise HTTPException(status_code=503, detail=str(exc)) from None
         except VoiceError as exc:
+            logger.warning("Voice listen failed: %s", exc)
             state.set_voice_state("error", "Voice input error")
             raise HTTPException(status_code=500, detail=str(exc)) from None
         finally:
