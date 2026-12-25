@@ -154,22 +154,24 @@ class VoiceListener:
 
         return sr, sd, self._recognizer
 
+
     def check_microphone(self) -> tuple[bool, str]:
         """Check whether at least one microphone input device is available."""
         try:
             _, sd, _ = self._ensure_dependencies()
             devices = list_input_devices(audio_module=sd)
-        except VoiceError as exc:
-            return False, str(exc)
 
-        if not devices:
-            return False, (
-                "No microphone input devices were detected. Check your hardware "
-                "or Windows sound settings."
+            if not devices:
+                return False, "No microphone input devices were detected."
+
+            first_name = devices[0]["name"]
+            return True, (
+                f"Microphone detected: {len(devices)} device(s) "
+                f"(first: {first_name})."
             )
 
-        first_name = devices[0]["name"]
-        return True, f"Microphone detected: {len(devices)} device(s) (first: {first_name})."
+        except (VoiceError, OSError, ImportError) as exc:
+            return False, f"Microphone unavailable: {exc}"
 
     def record_audio(
         self,
