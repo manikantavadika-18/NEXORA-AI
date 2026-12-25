@@ -49,6 +49,7 @@
     currentInterviewId: null,
     busy: false,
     listening: false,
+    micPermission: "unknown",
     messageCount: 0,
     voicePollTimer: null,
   };
@@ -436,6 +437,107 @@
     el.webStatusVal.textContent = state.webSearchEnabled ? "On" : "Off";
   }
 
+  function getBrowserVoiceCapabilities() {
+    const micSupported = Boolean(
+      window.SpeechRecognition || window.webkitSpeechRecognition
+    );
+    const ttsSupported =
+      "speechSynthesis" in window &&
+      typeof window.SpeechSynthesisUtterance === "function";
+    return { micSupported, ttsSupported };
+  }
+
+  function updateBrowserVoiceStatus() {
+    const { micSupported, ttsSupported } = getBrowserVoiceCapabilities();
+
+    // Mic status (browser SpeechRecognition + permission state)
+    let micMode = "ok";
+    let micLabel = "Browser voice available";
+    let micChipLabel = "Browser voice available";
+    let micTitle = "Browser voice available (permission requested when you speak).";
+
+    if (!micSupported) {
+      micMode = "warn";
+      micLabel = "Not supported in this browser";
+      micChipLabel = "Mic Not Supported";
+      micTitle = "Speech recognition is not supported in this browser. Use Chrome or Edge.";
+    } else if (state.micPermission === "denied") {
+      micMode = "err";
+      micLabel = "Permission denied";
+      micChipLabel = "Mic Permission Denied";
+      micTitle = "Microphone permission is denied. Allow it in your browser site settings.";
+    } else if (state.micPermission === "unavailable") {
+      micMode = "err";
+      micLabel = "No microphone found";
+      micChipLabel = "No Microphone";
+      micTitle = "No microphone detected by the browser.";
+    } else if (state.listening) {
+      micMode = "ok";
+      micLabel = "Listening";
+      micChipLabel = "Mic Listening";
+      micTitle = "Listening via browser speech recognition.";
+    } else if (state.micPermission === "granted") {
+      micMode = "ok";
+      micLabel = "Browser voice available";
+      micChipLabel = "Browser voice available";
+      micTitle = "Browser voice input is available and microphone permission is granted.";
+    }
+
+    setDotState(el.micDot, micMode);
+    el.micStatusVal.textContent = micLabel;
+    if (el.micDot.parentElement) el.micDot.parentElement.title = micTitle;
+    setDotState(el.topMicChip.querySelector(".chip-dot"), micMode);
+    el.topMicText.textContent = micChipLabel;
+    el.topMicChip.title = micTitle;
+
+    // TTS status (browser speechSynthesis)
+    const isSpeaking = ttsSupported && window.speechSynthesis.speaking;
+    let ttsMode = "ok";
+    let ttsLabel = "Browser voice available";
+    let ttsTitle = "Browser text-to-speech (speechSynthesis) is available.";
+
+    if (!ttsSupported) {
+      ttsMode = "err";
+      ttsLabel = "Not supported in this browser";
+      ttsTitle = "Browser speech synthesis is not supported in this browser.";
+    } else if (!state.ttsEnabled) {
+      ttsMode = "warn";
+      ttsLabel = "Muted";
+      ttsTitle = "Voice replies are muted.";
+    } else if (isSpeaking) {
+      ttsMode = "ok";
+      ttsLabel = "Speaking";
+      ttsTitle = "Speaking reply via browser speech synthesis.";
+    }
+
+    setDotState(el.ttsDot, ttsMode);
+    el.ttsStatusVal.textContent = ttsLabel;
+    if (el.ttsDot.parentElement) el.ttsDot.parentElement.title = ttsTitle;
+  }
+
+  function watchMicPermission() {
+    if (!navigator.permissions || typeof navigator.permissions.query !== "function") {
+      return;
+    }
+    try {
+      navigator.permissions
+        .query({ name: "microphone" })
+        .then((permStatus) => {
+          state.micPermission = permStatus.state || "unknown";
+          updateBrowserVoiceStatus();
+          permStatus.onchange = () => {
+            state.micPermission = permStatus.state || "unknown";
+            updateBrowserVoiceStatus();
+          };
+        })
+        .catch(() => {
+          /* Browser does not support querying microphone permission. */
+        });
+    } catch {
+      /* Ignore unsupported Permissions API errors. */
+    }
+  }
+
   function applyStatus(data) {
     el.brandName.textContent = data.assistant_name || "NEXORA AI";
     state.ttsEnabled = Boolean(data.voice_enabled);
@@ -450,33 +552,8 @@
     el.topAiText.textContent = data.ai_ready ? "API Connected" : "API Setup Needed";
     el.modelBadge.textContent = `Model: ${data.model || "—"}`;
 
-    // Mic status
-    const isListening = data.voice_state && data.voice_state.state === "listening";
-    const micMode = data.mic_ready ? "ok" : "warn";
-    setDotState(el.micDot, micMode);
-    el.micStatusVal.textContent = isListening
-      ? "Listening"
-      : data.mic_ready
-      ? "Ready"
-      : "Unavailable";
-    setDotState(el.topMicChip.querySelector(".chip-dot"), micMode);
-    el.topMicText.textContent = isListening
-      ? "Mic Listening"
-      : data.mic_ready
-      ? "Mic Ready"
-      : "Mic Unavailable";
-
-    // TTS status
-    const isSpeaking = data.voice_state && data.voice_state.state === "speaking";
-    const ttsMode = !data.voice_enabled ? "warn" : data.tts_ready ? "ok" : "err";
-    setDotState(el.ttsDot, ttsMode);
-    el.ttsStatusVal.textContent = !data.voice_enabled
-      ? "Muted"
-      : isSpeaking
-      ? "Speaking"
-      : data.tts_ready
-      ? "Ready"
-      : "Unavailable";
+    // Voice status reflects browser APIs & mic permission (not backend hardware)
+    updateBrowserVoiceStatus();
 
     // Settings panel values
     el.setName.textContent = data.assistant_name || "—";
@@ -519,6 +596,7 @@
       el.aiStatusVal.textContent = "Offline";
       setDotState(el.topAiChip.querySelector(".chip-dot"), "err");
       el.topAiText.textContent = "Backend Offline";
+      updateBrowserVoiceStatus();
     }
   }
 
@@ -679,7 +757,7 @@
       replay.className = "replay-btn";
       replay.textContent = "Speak";
       replay.title = "Play this reply aloud";
-      replay.addEventListener("click", () => speakText(text));
+      replay.addEventListener("click", () => speakText(text, { manual: true }));
       footer.appendChild(replay);
     }
 
@@ -766,24 +844,118 @@
     }, 350);
   }
 
-  async function speakText(text) {
+  async function speakText(text, { manual = false } = {}) {
+    if (!text || !text.trim()) return;
     if (!state.ttsEnabled) {
-      showToast("Voice replies are muted. Click the speaker icon in the top bar to unmute.");
+      if (manual) {
+        showToast("Voice replies are muted. Click the speaker icon in the top bar to unmute.");
+      }
       return;
     }
-    try {
-      const res = await fetch("/api/voice/speak", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-      });
-      if (res.ok) {
-        setOrbState("speaking", "Speaking reply...");
-        pollVoiceStateUntilIdle();
-      }
-    } catch {
-      showToast("Could not reach speaker service.");
+
+    if (!("speechSynthesis" in window)) {
+      showToast("Your browser does not support voice replies.");
+      return;
     }
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text.trim());
+    utterance.lang = el.setLang?.value || "en-IN";
+
+    const speed = Number(el.setRate?.value || 175);
+    utterance.rate = Math.max(0.5, Math.min(2, speed / 175));
+
+    utterance.onstart = () => {
+      setOrbState("speaking", "Speaking reply...");
+      updateBrowserVoiceStatus();
+    };
+
+    utterance.onend = () => {
+      if (!state.busy && !state.listening) {
+        setOrbState("idle", "Ready to assist");
+      }
+      updateBrowserVoiceStatus();
+    };
+
+    utterance.onerror = (event) => {
+      if (!state.busy && !state.listening) {
+        setOrbState("idle", "Ready to assist");
+      }
+      updateBrowserVoiceStatus();
+      if (event && (event.error === "canceled" || event.error === "interrupted")) {
+        return;
+      }
+      showToast("Could not play the voice reply.");
+    };
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function listenInBrowser() {
+    return new Promise((resolve, reject) => {
+      const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognition) {
+        reject(new Error("Speech recognition is not supported. Please use Chrome or Edge."));
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      let settled = false;
+
+      const finish = (fn, value) => {
+        if (settled) return;
+        settled = true;
+        fn(value);
+      };
+
+      recognition.lang = el.setLang?.value || "en-IN";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.continuous = false;
+
+      recognition.onresult = (event) => {
+        state.micPermission = "granted";
+        updateBrowserVoiceStatus();
+        const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+        if (transcript) {
+          finish(resolve, transcript);
+        } else {
+          finish(reject, new Error("No speech detected. Please try again."));
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          state.micPermission = "denied";
+          updateBrowserVoiceStatus();
+        } else if (event.error === "audio-capture") {
+          state.micPermission = "unavailable";
+          updateBrowserVoiceStatus();
+        }
+        const messages = {
+          "not-allowed": "Allow microphone permission in your browser.",
+          "service-not-allowed": "Allow microphone permission in your browser.",
+          "no-speech": "No speech detected. Please try again.",
+          "audio-capture": "No microphone detected.",
+          "network": "Speech recognition network error. Check your internet.",
+          "aborted": "Voice input was cancelled.",
+        };
+        finish(reject, new Error(messages[event.error] || "Voice input failed."));
+      };
+
+      recognition.onend = () => {
+        finish(reject, new Error("No speech detected. Please try again."));
+      };
+
+      try {
+        recognition.start();
+      } catch (error) {
+        finish(reject, error);
+      }
+    });
   }
 
   async function sendMessage(rawText, { source = "text", speakReply = false } = {}) {
@@ -808,7 +980,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: text,
-          speak: speakReply,
+          speak: false,
           use_web_search: useWeb,
         }),
       });
@@ -841,9 +1013,8 @@
         el.navMemoryCount.textContent = String(data.memory_count);
       }
 
-      if (data.speech_queued) {
-        setOrbState("speaking", "Speaking reply...");
-        pollVoiceStateUntilIdle();
+      if (speakReply && state.ttsEnabled) {
+        speakText(data.reply);
       } else {
         setOrbState("idle", "Ready to assist");
       }
@@ -869,36 +1040,32 @@
     }
     el.sendBtn.disabled = true;
     setOrbState("listening", "Listening… speak now");
+    updateBrowserVoiceStatus();
 
     try {
-      const res = await fetch("/api/voice/listen", { method: "POST" });
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        const msg = data.detail || "Voice input failed. You can type your message instead.";
-        showToast(msg);
-        setOrbState(res.status === 408 || res.status === 422 ? "idle" : "error", "Ready to assist");
-        if (state.activeView === "chat") {
-          el.messageInput.focus();
-        } else if (el.voiceFallbackInput && state.activeView === "voice") {
-          el.voiceFallbackInput.focus();
-        }
-        return;
-      }
-
+      const transcript = await listenInBrowser();
       state.listening = false;
       el.micBtn.classList.remove("listening");
       if (el.voiceBigMicBtn) el.voiceBigMicBtn.classList.remove("listening");
-      if (data.transcript) {
-        await sendMessage(data.transcript, { source: "voice", speakReply: state.ttsEnabled });
+      updateBrowserVoiceStatus();
+      if (transcript) {
+        await sendMessage(transcript, { source: "voice", speakReply: state.ttsEnabled });
       }
-    } catch {
-      showToast("Voice backend unreachable. Type your message instead.");
-      setOrbState("error", "Voice unavailable");
+    } catch (error) {
+      const msg = error?.message || "Voice input failed. You can type your message instead.";
+      showToast(msg);
+      const isSoftError = msg.toLowerCase().includes("no speech") || msg.toLowerCase().includes("cancelled");
+      setOrbState(isSoftError ? "idle" : "error", isSoftError ? "Ready to assist" : "Voice unavailable");
+      if (state.activeView === "chat") {
+        el.messageInput.focus();
+      } else if (el.voiceFallbackInput && state.activeView === "voice") {
+        el.voiceFallbackInput.focus();
+      }
     } finally {
       state.listening = false;
       el.micBtn.classList.remove("listening");
       if (el.voiceBigMicBtn) el.voiceBigMicBtn.classList.remove("listening");
+      updateBrowserVoiceStatus();
       if (!state.busy) {
         el.micBtn.disabled = false;
         if (el.voiceBigMicBtn) el.voiceBigMicBtn.disabled = false;
@@ -909,6 +1076,8 @@
 
   async function resetConversation() {
     try {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      updateBrowserVoiceStatus();
       await fetch("/api/reset", { method: "POST" });
       el.chatFeed.textContent = "";
       if (el.voiceTranscript) {
@@ -931,6 +1100,14 @@
   }
 
   async function updateVoiceSettings(patch) {
+    if (typeof patch.voice_enabled === "boolean") {
+      state.ttsEnabled = patch.voice_enabled;
+      if (!state.ttsEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      updateTtsToggleUI();
+      updateBrowserVoiceStatus();
+    }
     try {
       const res = await fetch("/api/settings/voice", {
         method: "POST",
@@ -941,6 +1118,7 @@
       const updated = await res.json();
       state.ttsEnabled = Boolean(updated.voice_enabled);
       updateTtsToggleUI();
+      updateBrowserVoiceStatus();
       refreshStatus();
     } catch {
       showToast("Failed to update voice setting.");
@@ -1032,17 +1210,19 @@
     updateVoiceSettings({ voice_language: el.setLang.value });
   });
 
-  el.testAudioBtn.addEventListener("click", async () => {
-    el.audioCheckMsg.textContent = "Checking microphone and speaker…";
-    try {
-      const res = await fetch("/api/voice/check", { method: "POST" });
-      const data = await res.json();
-      el.audioCheckMsg.textContent =
-        `Mic: ${data.mic_ready ? "OK" : "Unavailable"} • Speaker: ${data.tts_ready ? "OK" : "Unavailable"}`;
-      refreshStatus();
-    } catch {
-      el.audioCheckMsg.textContent = "Audio check failed — backend unreachable.";
+  el.testAudioBtn.addEventListener("click", () => {
+    const micSupported = Boolean(
+      window.SpeechRecognition || window.webkitSpeechRecognition
+    );
+    const ttsSupported = "speechSynthesis" in window;
+    const lang = el.setLang?.value || "en-IN";
+    el.audioCheckMsg.textContent =
+      `Browser Mic: ${micSupported ? "Supported" : "Unsupported (use Chrome/Edge)"} • ` +
+      `Browser Speaker: ${ttsSupported ? (state.ttsEnabled ? "Supported" : "Muted") : "Unsupported"} (${lang})`;
+    if (ttsSupported && state.ttsEnabled) {
+      speakText("NEXORA AI browser voice check is working.");
     }
+    refreshStatus();
   });
 
   document.addEventListener("keydown", (event) => {
@@ -1958,12 +2138,17 @@
   });
 
   el.intMicBtn.addEventListener("click", async () => {
-    showStudyFeedback("Listening for your interview answer…");
-    const res = await fetch("/api/voice/listen", { method: "POST" });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) { showStudyFeedback(data.detail || "Mic capture failed — type your answer.", true); return; }
-    el.intAnswerInput.value = data.transcript || "";
-    el.studyFeedback.hidden = true;
+    el.intMicBtn.disabled = true;
+    try {
+      showStudyFeedback("Listening for your interview answer…");
+      const transcript = await listenInBrowser();
+      el.intAnswerInput.value = transcript;
+      el.studyFeedback.hidden = true;
+    } catch (error) {
+      showStudyFeedback(error?.message || "Mic capture failed — type your answer.", true);
+    } finally {
+      el.intMicBtn.disabled = false;
+    }
   });
 
   el.intSubmitAnswerBtn.addEventListener("click", async () => {
@@ -2257,9 +2442,17 @@
     el.cIntQuestion.textContent = d.question; el.cIntFeedback.textContent = ""; el.cIntAnswer.value = ""; el.cIntActiveCard.hidden = false;
   });
   el.cIntMicBtn.addEventListener("click", async () => {
-    const res = await fetch("/api/voice/listen", { method: "POST" });
-    const d = await res.json().catch(() => ({}));
-    if (res.ok && d.transcript) el.cIntAnswer.value = d.transcript;
+    el.cIntMicBtn.disabled = true;
+    try {
+      showCareerFeedback("Listening for your interview answer…");
+      const transcript = await listenInBrowser();
+      el.cIntAnswer.value = transcript;
+      el.careerFeedback.hidden = true;
+    } catch (error) {
+      showCareerFeedback(error?.message || "Microphone failed. Please type your answer.", true);
+    } finally {
+      el.cIntMicBtn.disabled = false;
+    }
   });
   el.cIntSubmitBtn.addEventListener("click", async () => {
     if (!state.currentCareerInterviewId) return;
@@ -2966,6 +3159,8 @@
     /* ignore storage errors */
   }
   updateWebSearchUI();
+  updateBrowserVoiceStatus();
+  watchMicPermission();
   updateDashClock();
   setInterval(updateDashClock, 1000);
   switchView(state.startView || "home");
