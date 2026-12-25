@@ -892,7 +892,13 @@
     window.speechSynthesis.speak(utterance);
   }
 
-  function listenInBrowser() {
+  let activeRecognitionStop = null;
+  let activeVoiceTarget = null;
+
+  function listenInBrowser({
+    onTranscript = null,
+    silenceTimeoutMs = 1800,
+  } = {}) {
     return new Promise((resolve, reject) => {
       const SpeechRecognition =
         window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -903,23 +909,44 @@
       }
 
       const recognition = new SpeechRecognition();
+      const finalByIndex = [];
+      let finalTranscript = "";
+      let interimTranscript = "";
       let settled = false;
+      let stoppedByUser = false;
+      let silenceTimer = null;
+      let stopFallbackTimer = null;
+
+      const clearTimers = () => {
+        if (silenceTimer) {
+          clearTimeout(silenceTimer);
+          silenceTimer = null;
+        }
+        if (stopFallbackTimer) {
+          clearTimeout(stopFallbackTimer);
+          stopFallbackTimer = null;
+        }
+      };
+
+      const getFullTranscript = () =>
+        [finalTranscript, interimTranscript]
+          .filter(Boolean)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
 
       const finish = (fn, value) => {
         if (settled) return;
         settled = true;
+        clearTimers();
+        if (activeRecognitionStop === stopListening) {
+          activeRecognitionStop = null;
+        }
         fn(value);
       };
 
-      recognition.lang = el.setLang?.value || "en-IN";
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-      recognition.continuous = false;
-
-      recognition.onresult = (event) => {
-        state.micPermission = "granted";
-        updateBrowserVoiceStatus();
-        const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+      const finalizeFromBuffer = () => {
+        const transcript = getFullTranscript();
         if (transcript) {
           finish(resolve, transcript);
         } else {
@@ -927,14 +954,86 @@
         }
       };
 
+      const stopListening = () => {
+        if (settled) return;
+        stoppedByUser = true;
+        clearTimers();
+        try {
+          recognition.stop();
+        } catch {
+          finalizeFromBuffer();
+          return;
+        }
+        // Fallback in case the browser delays or skips onend after stop().
+        stopFallbackTimer = setTimeout(finalizeFromBuffer, 1200);
+      };
+
+      const scheduleSilenceStop = () => {
+        if (silenceTimer) clearTimeout(silenceTimer);
+        if (!silenceTimeoutMs || silenceTimeoutMs <= 0) return;
+        silenceTimer = setTimeout(() => {
+          stopListening();
+        }, silenceTimeoutMs);
+      };
+
+      activeRecognitionStop = stopListening;
+
+      recognition.lang = el.setLang?.value || "en-IN";
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      recognition.continuous = true;
+
+      recognition.onresult = (event) => {
+        state.micPermission = "granted";
+        updateBrowserVoiceStatus();
+
+        let currentInterim = "";
+        for (let i = 0; i < event.results.length; i += 1) {
+          const result = event.results[i];
+          const chunk = (result?.[0]?.transcript || "").trim();
+          if (!chunk) continue;
+          if (result.isFinal) {
+            // Store finalized phrases by index so re-emitted results never overwrite or duplicate.
+            finalByIndex[i] = chunk;
+          } else {
+            currentInterim = currentInterim ? `${currentInterim} ${chunk}` : chunk;
+          }
+        }
+
+        finalTranscript = finalByIndex.filter(Boolean).join(" ").trim();
+        interimTranscript = currentInterim.trim();
+
+        const combined = getFullTranscript();
+        if (combined && typeof onTranscript === "function") {
+          onTranscript(combined, {
+            finalTranscript,
+            interimTranscript,
+          });
+        }
+
+        // Wait for natural pauses between words instead of resolving on the first onresult.
+        if (combined) {
+          scheduleSilenceStop();
+        }
+      };
+
       recognition.onerror = (event) => {
-        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        const errorCode = event?.error;
+        if (errorCode === "not-allowed" || errorCode === "service-not-allowed") {
           state.micPermission = "denied";
           updateBrowserVoiceStatus();
-        } else if (event.error === "audio-capture") {
+        } else if (errorCode === "audio-capture") {
           state.micPermission = "unavailable";
           updateBrowserVoiceStatus();
         }
+
+        // Preserve already-captured words if a pause triggers no-speech or user stops early.
+        const captured = getFullTranscript();
+        if (captured && (errorCode === "no-speech" || (errorCode === "aborted" && stoppedByUser))) {
+          finish(resolve, captured);
+          return;
+        }
+
         const messages = {
           "not-allowed": "Allow microphone permission in your browser.",
           "service-not-allowed": "Allow microphone permission in your browser.",
@@ -943,11 +1042,11 @@
           "network": "Speech recognition network error. Check your internet.",
           "aborted": "Voice input was cancelled.",
         };
-        finish(reject, new Error(messages[event.error] || "Voice input failed."));
+        finish(reject, new Error(messages[errorCode] || "Voice input failed."));
       };
 
       recognition.onend = () => {
-        finish(reject, new Error("No speech detected. Please try again."));
+        finalizeFromBuffer();
       };
 
       try {
@@ -1028,25 +1127,41 @@
   }
 
   async function triggerVoiceListen() {
-    if (state.busy || state.listening) return;
+    if (state.busy) return;
+    if (state.listening) {
+      if (activeVoiceTarget === "chat" && activeRecognitionStop) {
+        activeRecognitionStop();
+      }
+      return;
+    }
 
     hideToast();
     state.listening = true;
+    activeVoiceTarget = "chat";
     el.micBtn.classList.add("listening");
-    el.micBtn.disabled = true;
+    el.micBtn.title = "Listening… click again to stop and send";
     if (el.voiceBigMicBtn) {
       el.voiceBigMicBtn.classList.add("listening");
-      el.voiceBigMicBtn.disabled = true;
+      el.voiceBigMicBtn.title = "Listening… click again to stop and send";
     }
     el.sendBtn.disabled = true;
-    setOrbState("listening", "Listening… speak now");
+    setOrbState("listening", "Listening… speak now (click mic to stop)");
     updateBrowserVoiceStatus();
 
     try {
-      const transcript = await listenInBrowser();
+      const transcript = await listenInBrowser({
+        onTranscript: (liveText) => {
+          setOrbState("listening", `Listening: "${liveText}"`);
+        },
+      });
       state.listening = false;
+      activeVoiceTarget = null;
       el.micBtn.classList.remove("listening");
-      if (el.voiceBigMicBtn) el.voiceBigMicBtn.classList.remove("listening");
+      el.micBtn.title = "Click to speak (uses your microphone)";
+      if (el.voiceBigMicBtn) {
+        el.voiceBigMicBtn.classList.remove("listening");
+        el.voiceBigMicBtn.title = "Speak to NEXORA AI";
+      }
       updateBrowserVoiceStatus();
       if (transcript) {
         await sendMessage(transcript, { source: "voice", speakReply: state.ttsEnabled });
@@ -1063,8 +1178,13 @@
       }
     } finally {
       state.listening = false;
+      if (activeVoiceTarget === "chat") activeVoiceTarget = null;
       el.micBtn.classList.remove("listening");
-      if (el.voiceBigMicBtn) el.voiceBigMicBtn.classList.remove("listening");
+      el.micBtn.title = "Click to speak (uses your microphone)";
+      if (el.voiceBigMicBtn) {
+        el.voiceBigMicBtn.classList.remove("listening");
+        el.voiceBigMicBtn.title = "Speak to NEXORA AI";
+      }
       updateBrowserVoiceStatus();
       if (!state.busy) {
         el.micBtn.disabled = false;
@@ -2138,16 +2258,32 @@
   });
 
   el.intMicBtn.addEventListener("click", async () => {
-    el.intMicBtn.disabled = true;
+    if (state.listening) {
+      if (activeVoiceTarget === "study" && activeRecognitionStop) {
+        activeRecognitionStop();
+      }
+      return;
+    }
+    state.listening = true;
+    activeVoiceTarget = "study";
+    el.intMicBtn.classList.add("listening");
+    updateBrowserVoiceStatus();
     try {
-      showStudyFeedback("Listening for your interview answer…");
-      const transcript = await listenInBrowser();
+      showStudyFeedback("Listening for your interview answer… click mic again to stop.");
+      const transcript = await listenInBrowser({
+        onTranscript: (liveText) => {
+          el.intAnswerInput.value = liveText;
+        },
+      });
       el.intAnswerInput.value = transcript;
       el.studyFeedback.hidden = true;
     } catch (error) {
       showStudyFeedback(error?.message || "Mic capture failed — type your answer.", true);
     } finally {
-      el.intMicBtn.disabled = false;
+      state.listening = false;
+      if (activeVoiceTarget === "study") activeVoiceTarget = null;
+      el.intMicBtn.classList.remove("listening");
+      updateBrowserVoiceStatus();
     }
   });
 
@@ -2442,16 +2578,32 @@
     el.cIntQuestion.textContent = d.question; el.cIntFeedback.textContent = ""; el.cIntAnswer.value = ""; el.cIntActiveCard.hidden = false;
   });
   el.cIntMicBtn.addEventListener("click", async () => {
-    el.cIntMicBtn.disabled = true;
+    if (state.listening) {
+      if (activeVoiceTarget === "career" && activeRecognitionStop) {
+        activeRecognitionStop();
+      }
+      return;
+    }
+    state.listening = true;
+    activeVoiceTarget = "career";
+    el.cIntMicBtn.classList.add("listening");
+    updateBrowserVoiceStatus();
     try {
-      showCareerFeedback("Listening for your interview answer…");
-      const transcript = await listenInBrowser();
+      showCareerFeedback("Listening for your interview answer… click mic again to stop.");
+      const transcript = await listenInBrowser({
+        onTranscript: (liveText) => {
+          el.cIntAnswer.value = liveText;
+        },
+      });
       el.cIntAnswer.value = transcript;
       el.careerFeedback.hidden = true;
     } catch (error) {
       showCareerFeedback(error?.message || "Microphone failed. Please type your answer.", true);
     } finally {
-      el.cIntMicBtn.disabled = false;
+      state.listening = false;
+      if (activeVoiceTarget === "career") activeVoiceTarget = null;
+      el.cIntMicBtn.classList.remove("listening");
+      updateBrowserVoiceStatus();
     }
   });
   el.cIntSubmitBtn.addEventListener("click", async () => {
